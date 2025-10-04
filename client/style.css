@@ -1,0 +1,151 @@
+/* ----------------------------
+   MOVIE RATE HUB - STYLE SHEET
+   ---------------------------- */
+
+/* General page setup */
+body {
+  font-family: 'Poppins', sans-serif;
+  background: 
+    linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6)),
+    url('background.png') no-repeat center center fixed;
+  background-size: cover;
+  color: #ffffff;
+  text-align: center;
+  margin: 0;
+  padding: 30px;
+}
+
+
+/* Headings */
+h1 {
+  color: rgb(128, 73, 245);
+  font-weight: 700;
+  font-size: 4rem;
+  letter-spacing: 1.5px;
+  margin-bottom: 25px;
+}
+
+h2 {
+  color: #ffffff;
+  margin-top: 30px;
+}
+
+/* Search form */
+form {
+  margin-bottom: 25px;
+}
+
+input {
+  padding: 10px;
+  width: 300px;
+  border: none;
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 16px;
+  outline: none;
+}
+
+button {
+  padding: 10px 20px;
+  margin-left: 5px;
+  border: none;
+  border-radius: 5px;
+  background-color: rgb(128, 73, 245);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.3s, transform 0.2s;
+}
+
+button:hover {
+  background-color: rgb(100, 50, 200);
+  transform: scale(1.03);
+}
+
+/* Output area */
+#output {
+  margin-top: 30px;
+  padding: 20px;
+  background-color: #1e1e1e;
+  border-radius: 8px;
+  /* ✅ Removed box shadow */
+  box-shadow: none;
+}
+
+/* Hide the output box until it has content */
+#output:empty,
+#output:blank {
+  display: none !important;
+}
+
+#output:empty {
+  padding: 0;
+  border: none;
+}
+
+/* Trailer video */
+iframe {
+  margin-top: 20px;
+  border-radius: 8px;
+  /* ✅ Removed glow shadow */
+  box-shadow: none;
+}
+
+/* Info block: card-like layout for ratings + genres */
+.info-block {
+  display: inline-block;        /* center the entire block */
+  text-align: left;             /* left-align text inside */
+  font-size: 18px;
+  line-height: 1.8;
+  margin-top: 25px;
+  background: #181818;          /* card background */
+  border: none;                 /* ✅ removed purple border */
+  border-radius: 10px;
+  padding: 20px 30px;
+  box-shadow: none;             /* no glow by default */
+  min-width: 350px;
+  transition: box-shadow 0.3s ease, transform 0.2s ease;
+}
+
+/* Subtle hover effect with drop shadow */
+.info-block:hover {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3); /* ✅ soft shadow on hover */
+  transform: translateY(-3px);               /* gentle lift effect */
+}
+
+
+/* Align items like a table (label on left, value on right) */
+.info-block p {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 6px 0;
+  margin: 0;
+}
+
+/* Remove border from last line */
+.info-block p:last-child {
+  border-bottom: none;
+}
+
+/* Label (strong) */
+.info-block strong {
+  color: rgb(128, 73, 245);
+  font-weight: 600;
+  min-width: 180px;         /* increased width so long labels fit */
+  white-space: nowrap;      /* prevents wrapping to a second line */
+  flex-shrink: 0;           /* keeps label from compressing */
+}
+
+/* Container */
+.container {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+/* Loading / error text */
+#output p {
+  font-size: 18px;
+  color: #ccc;
+}

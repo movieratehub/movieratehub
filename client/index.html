@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movie Rate Hub</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* Quick styles for suggestions */
+    #suggestions {
+      background: #1e1e1e;
+      border-radius: 5px;
+      max-width: 320px;
+      margin: 0 auto;
+      text-align: left;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+    }
+    #suggestions div {
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    #suggestions div:hover {
+      background: rgb(128, 73, 245);
+      color: #fff;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Movie Rate Hub</h1>
+    <form id="movieForm" autocomplete="off">
+      <input type="text" id="title" placeholder="Enter movie title..." required />
+      <button type="submit">Search</button>
+    </form>
+    <div id="suggestions"></div>
+    <div id="output"></div>
+  </div>
+
+  <script>
+    const titleInput = document.getElementById('title');
+    const suggestionsBox = document.getElementById('suggestions');
+    const output = document.getElementById('output');
+
+    // Autocomplete suggestions
+    titleInput.addEventListener('input', async () => {
+      const query = titleInput.value.trim();
+      if (!query) {
+        suggestionsBox.innerHTML = '';
+        return;
+      }
+
+      const res = await fetch('/api/suggest?query=' + encodeURIComponent(query));
+      const suggestions = await res.json();
+
+      if (!suggestions.length) {
+        suggestionsBox.innerHTML = '';
+        return;
+      }
+
+      suggestionsBox.innerHTML = suggestions
+        .map(s => `<div>${s.title} (${s.year})</div>`)
+        .join('');
+
+      document.querySelectorAll('#suggestions div').forEach(item => {
+        item.addEventListener('click', () => {
+          titleInput.value = item.textContent.replace(/\(\d+\)/, '').trim();
+          suggestionsBox.innerHTML = '';
+          document.getElementById('movieForm').dispatchEvent(new Event('submit'));
+        });
+      });
+    });
+
+    // Main search
+    document.getElementById('movieForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = titleInput.value.trim();
+      if (!title) return;
+      output.innerHTML = "<p>Loading...</p>";
+      suggestionsBox.innerHTML = '';
+
+      try {
+        const res = await fetch('/api/movie?title=' + encodeURIComponent(title));
+        const data = await res.json();
+
+        if (data.error) {
+          output.innerHTML = '<p>' + data.error + '</p>';
+          return;
+        }
+
+        let html = '<h2>' + data.title + ' (' + data.year + ')</h2>';
+        if (data.trailer && data.trailer !== 'N/A') {
+          html += '<iframe width="640" height="360" src="' + data.trailer + '" frameborder="0" allowfullscreen></iframe>';
+        } else {
+          html += '<p>No trailer found.</p>';
+        }
+
+        // Ratings + Genres combined into one centered-left-aligned block
+        html += '<div class="info-block">';
+        html += '  <p><strong>IMDb:</strong> ' + data.ratings.imdb + '</p>';
+        html += '  <p><strong>Rotten Tomatoes:</strong> ' + data.ratings.rottenTomatoesCritics + '</p>';
+        html += '  <p><strong>TMDb:</strong> ' + data.ratings.tmdb + '</p>';
+        html += '  <p><strong>Average:</strong> ' + data.ratings.average + '/10</p>';
+        html += '  <p><strong>Genres:</strong> ' + data.genres + '</p>';
+        html += '</div>';
+
+        output.innerHTML = html;
+      } catch (err) {
+        output.innerHTML = '<p>Error loading data.</p>';
+      }
+    });
+  </script>
+</body>
+</html>
